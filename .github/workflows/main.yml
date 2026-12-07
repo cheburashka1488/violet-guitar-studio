@@ -8,9 +8,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
-      - run: pip install pyinstaller sounddevice soundfile numpy
-      - run: pyinstaller --onefile --windowed --name "VioletGuitarStudio" --add-data "icon.png;." recorder.py
+      - name: Install UPX compressor
+        run: choco install upx -y
+      - name: Install minimal dependencies
+        run: pip install --no-cache-dir pyinstaller sounddevice soundfile numpy
+      - name: Build compressed EXE
+        run: >
+          pyinstaller --onefile --windowed --name "VioletGuitarStudio"
+          --add-data "icon.png;."
+          --exclude-module unittest --exclude-module pydoc --exclude-module email
+          --exclude-module http --exclude-module xml --exclude-module multiprocessing
+          --exclude-module numpy.f2py --exclude-module numpy.testing --exclude-module numpy.distutils
+          recorder.py
       - uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0
           files: dist/VioletGuitarStudio.exe
+
